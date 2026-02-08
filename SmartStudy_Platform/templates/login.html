@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-page-wrapper" style="min-height: 90vh; display: flex; align-items: center; justify-content: center; padding: 20px;">
+    
+    <div class="glass-card" style="width: 100%; max-width: 480px; padding: 40px; border-bottom: 4px solid var(--primary); box-shadow: 0 20px 50px rgba(0,0,0,0.3);">
+        
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); color: var(--danger); padding: 12px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 20px; text-align: center;">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form action="/login" method="POST" autocomplete="off" style="display: flex; flex-direction: column; gap: 20px;">
+            
+            <div>
+                <label style="display: block; font-size: 0.75rem; color: #64748b; font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">Username or Email</label>
+                <input type="text" name="username" placeholder="Enter username or email" required 
+                       style="width: 100%; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); padding: 14px; border-radius: 12px; color: white; outline: none; transition: 0.3s;">
+            </div>
+
+            <div>
+                <label style="display: block; font-size: 0.75rem; color: #64748b; font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">Password</label>
+                <input type="password" name="password" placeholder="••••••••" required 
+                       style="width: 100%; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); padding: 14px; border-radius: 12px; color: white; outline: none;">
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+                <a href="#" style="color: #64748b; text-decoration: none; transition: 0.2s;">Forget Password?</a>
+                <a href="{{ url_for('register') }}" style="color: #ef4444; text-decoration: none; font-weight: bold;">
+                    Delete old & Create new
+                </a>
+            </div>
+
+            <button type="submit" class="btn-primary" style="margin-top: 10px; padding: 16px; font-size: 1rem; font-weight: 700; border-radius: 12px; cursor: pointer; border: none; background: var(--primary); color: white;">Sign In ➔</button>
+            
+            <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; gap: 15px;">
+                <a href="{{ url_for('register') }}" style="color: var(--primary); text-decoration: none; font-size: 0.85rem; font-weight: bold;">
+                    New account register
+                </a>
+                <a href="{{ url_for('index') }}" style="color: #64748b; text-decoration: none; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; gap: 5px;">
+                    <i class="fas fa-chevron-left"></i> Back to first page
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* Hiding sidebars and profiles to keep login clean */
+    .sidebar, .dashboard-nav, .user-profile-side, #side-menu, .top-header-profile {
+        display: none !important;
+    }
+    body {
+        margin-left: 0 !important;
+        padding-left: 0 !important;
+        background: #0b0f1a;
+    }
+    .main-container, #content-area {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+</style>
+{% endblock %}

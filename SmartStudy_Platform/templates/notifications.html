@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .notifications-container { padding: 40px 20px; max-width: 800px; margin: 0 auto; }
+    .notif-header { margin-bottom: 30px; }
+    .notif-filters { display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+    .filter-btn { 
+        padding: 8px 16px; border: none; border-radius: 20px; 
+        background: rgba(255,255,255,0.1); color: #cbd5e1;
+        cursor: pointer; transition: 0.3s; font-weight: 600;
+    }
+    .filter-btn.active { background: var(--primary); color: white; }
+    .notif-list { display: grid; gap: 15px; }
+    .notif-item {
+        background: rgba(255,255,255,0.03); border-left: 4px solid var(--primary);
+        padding: 20px; border-radius: 8px; transition: 0.3s;
+    }
+    .notif-item:hover { background: rgba(255,255,255,0.05); transform: translateX(5px); }
+    .notif-item.unread { background: rgba(59, 130, 246, 0.1); }
+    .notif-item.achievement { border-color: #f59e0b; }
+    .notif-item.friend { border-color: #06b6d4; }
+    .notif-item.announcement { border-color: #10b981; }
+    .notif-header-text { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .notif-title { font-weight: 700; color: white; }
+    .notif-type { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; }
+    .notif-time { font-size: 0.85rem; color: #64748b; }
+    .notif-message { color: #cbd5e1; margin: 10px 0; line-height: 1.5; }
+    .notif-actions { display: flex; gap: 10px; margin-top: 15px; }
+    .notif-btn { 
+        padding: 6px 12px; border: none; border-radius: 6px; 
+        font-size: 0.85rem; cursor: pointer; transition: 0.3s;
+        background: rgba(59, 130, 246, 0.2); color: #93c5fd;
+    }
+    .notif-btn:hover { background: rgba(59, 130, 246, 0.3); }
+    .empty-state { text-align: center; padding: 60px 20px; color: #94a3b8; }
+    .empty-icon { font-size: 3rem; margin-bottom: 15px; }
+</style>
+
+<div class="notifications-container">
+    <div class="notif-header">
+        <h1 style="margin: 0 0 10px 0;">🔔 Notifications</h1>
+        <p style="color: #94a3b8; margin: 0;">Stay updated with your activity alerts and messages</p>
+    </div>
+
+    {% if notifications %}
+    <!-- FILTERS -->
+    <div class="notif-filters">
+        <button class="filter-btn active" onclick="filterNotifs('all')">All</button>
+        <button class="filter-btn" onclick="filterNotifs('achievement')">🏆 Achievements</button>
+        <button class="filter-btn" onclick="filterNotifs('friend_request')">👥 Friends</button>
+        <button class="filter-btn" onclick="filterNotifs('announcement')">📢 Announcements</button>
+    </div>
+
+    <!-- NOTIFICATIONS LIST -->
+    <div class="notif-list">
+        {% for notif in notifications %}
+        {% set icon = '🏆' if notif.notif_type == 'achievement' else ('👥' if notif.notif_type == 'friend_request' else ('📢' if notif.notif_type == 'announcement' else '📝')) %}
+        <div class="notif-item" data-type="{{ notif.notif_type }}" data-id="{{ notif.id }}">
+            <div class="notif-header-text">
+                <div>
+                    <div class="notif-title">{{ icon }} {{ notif.title }}</div>
+                    <div class="notif-type">{{ notif.notif_type }}</div>
+                </div>
+                <div class="notif-time">{{ notif.created_at.strftime('%b %d, %I:%M %p') }}</div>
+            </div>
+            <div class="notif-message">{{ notif.message }}</div>
+            <div class="notif-actions">
+                {% if notif.notif_type == 'friend_request' %}
+                <button class="notif-btn accept">✓ Accept</button>
+                <button class="notif-btn decline">✕ Decline</button>
+                {% else %}
+                <button class="notif-btn dismiss">Dismiss</button>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <!-- EMPTY STATE -->
+    <div class="empty-state">
+        <div class="empty-icon">🎉</div>
+        <h2>All caught up!</h2>
+        <p>You have no new notifications. Keep learning!</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function filterNotifs(type) {
+        const items = document.querySelectorAll('[data-type]');
+        const buttons = document.querySelectorAll('.filter-btn');
+        
+        buttons.forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        items.forEach(item => {
+            if (type === 'all' || item.dataset.type === type) {
+                item.style.display = 'block';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    }
+
+    document.querySelectorAll('.notif-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const notifItem = this.closest('.notif-item');
+            const notifId = notifItem.dataset.id;
+            
+            if (this.classList.contains('accept')) {
+                fetch(`/api/friend_request/${notifId}/accept`, { method: 'POST' })
+                    .then(r => r.json())
+                    .then(d => {
+                        if (d.success) removeNotif(notifItem);
+                    });
+            } else if (this.classList.contains('decline')) {
+                fetch(`/api/friend_request/${notifId}/decline`, { method: 'POST' })
+                    .then(r => r.json())
+                    .then(d => {
+                        if (d.success) removeNotif(notifItem);
+                    });
+            } else if (this.classList.contains('dismiss')) {
+                removeNotif(notifItem);
+            }
+        });
+    });
+
+    function removeNotif(element) {
+        element.style.opacity = '0';
+        element.style.transform = 'translateX(-20px)';
+        setTimeout(() => {
+            element.remove();
+            if (document.querySelectorAll('.notif-item').length === 0) {
+                location.reload();
+            }
+        }, 300);
+    }
+</script>
+{% endblock %}

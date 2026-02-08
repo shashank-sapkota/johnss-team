@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+
+    <div class="glass-card" style="padding: 40px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 40px; text-align: center; background: linear-gradient(145deg, #0f172a, #070b14);">
+        <h1 style="margin: 0 0 10px 0; font-size: 1.8rem;">Ecosystem Search 🧠</h1>
+        <p style="color: #64748b; margin-bottom: 30px;">Analyzing Grade {{ user.grade }} curriculum in {{ user.city }}</p>
+        
+        <div style="display: flex; flex-direction: column; gap: 15px; max-width: 600px; margin: 0 auto;">
+            <input type="text" id="searchQuery" placeholder="What are you studying today? (e.g. Photosynthesis)" 
+                   style="width: 100%; padding: 16px; border-radius: 14px; border: 1px solid #1e293b; background: #050a15; color: white; box-sizing: border-box;">
+            
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="quizNum" placeholder="No. of Quiz Qns" min="1" max="10"
+                       style="flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #1e293b; background: #050a15; color: white;">
+                <button onclick="runAnalysis()" style="flex: 2; padding: 0 30px; border-radius: 14px; background: var(--primary); color: white; border: none; font-weight: bold; cursor: pointer; transition: 0.3s;">
+                    Analyze & Generate
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="results-area" style="display: none;">
+        <h3 style="color: var(--primary); margin-bottom: 20px;"><i class="fas fa-microchip"></i> AI Analysis Results</h3>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 40px;">
+            <div class="glass-card" style="padding: 20px;">
+                <h4 style="margin: 0 0 15px 0;"><i class="fab fa-youtube" style="color: #ef4444;"></i> Video Lessons</h4>
+                <div id="yt-links" style="display: flex; flex-direction: column; gap: 10px;"></div>
+            </div>
+
+            <div class="glass-card" style="padding: 20px;">
+                <h4 style="margin: 0 0 15px 0;"><i class="fas fa-globe" style="color: #3b82f6;"></i> Reference Sites</h4>
+                <div id="web-links" style="display: flex; flex-direction: column; gap: 10px;"></div>
+            </div>
+        </div>
+
+        <div class="glass-card" style="padding: 30px; border: 1px solid var(--primary); margin-bottom: 50px;">
+            <h3 style="margin-top: 0;">Practice Quiz: <span id="quiz-topic-name"></span></h3>
+            <div id="quiz-container" style="margin-top: 20px;"></div>
+            <button id="submit-quiz-btn" onclick="calculateResult()" style="margin-top: 20px; width: 100%; padding: 15px; background: var(--accent); border: none; border-radius: 12px; color: white; font-weight: 800; cursor: pointer;">Submit Quiz</button>
+            
+            <div id="quiz-result" style="display: none; margin-top: 20px; text-align: center; padding: 20px; background: rgba(16, 185, 129, 0.1); border-radius: 15px;">
+                <h2 id="score-text" style="margin: 0; color: #10b981;"></h2>
+                <p id="feedback-text" style="color: #94a3b8;"></p>
+            </div>
+        </div>
+    </div>
+
+    <h3 style="color: #64748b; font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 25px;">
+        <span style="color: var(--accent);">●</span> HOURLY NEWS & UPDATES
+    </h3>
+
+    <div id="hourly-news-container" style="margin-bottom: 40px;">
+        <div class="glass-card" id="news-card" style="padding: 25px; border-left: 5px solid #6366f1; display: flex; justify-content: space-between; align-items: center;">
+            <div style="flex: 1;">
+                <div id="news-title" style="font-size: 1.1rem; font-weight: 700; margin-bottom: 8px;">Loading news...</div>
+                <div id="news-content" style="color: #94a3b8; font-size: 0.95rem; margin-bottom: 12px;">Fetching latest update...</div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div id="news-type" style="display: inline-block; background: rgba(99, 102, 241, 0.2); color: #6366f1; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">Updating...</div>
+                    <div style="color: #64748b; font-size: 0.8rem;" id="news-update-timer">Next update in 60 mins</div>
+                </div>
+            </div>
+            <div id="next-preview" style="margin-left: 30px; padding: 15px; background: rgba(255,255,255,0.03); border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); max-width: 250px;">
+                <div style="font-size: 0.7rem; color: #64748b; font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">⏰ Next in 1 hour</div>
+                <div id="next-title" style="font-size: 0.9rem; font-weight: 600; color: white;">Next update preview...</div>
+            </div>
+        </div>
+    </div>
+
+    <h3 style="color: #64748b; font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 25px;">
+    <div id="stream-container" style="display: flex; flex-direction: column; gap: 30px;">
+        <div class="glass-card" style="padding: 0; overflow: hidden;">
+            <img src="https://picsum.photos/seed/science/900/400" style="width: 100%; height: 280px; object-fit: cover;">
+            <div style="padding: 25px;">
+                <span style="color: var(--accent); font-weight: 800; font-size: 0.75rem; text-transform: uppercase;">New Resource</span>
+                <h2 style="margin: 10px 0;">New {{ user.weak_subject }} Study Guide</h2>
+                <p style="color: #94a3b8; line-height: 1.6;">Based on your performance, we've unlocked a specialized guide for {{ user.weak_subject }} Grade {{ user.grade }}. Check your Skills tab.</p>
+            </div>
+        </div>
+
+        <div class="glass-card" style="padding: 25px;">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div class="avatar-circle" style="width: 45px; height: 45px; background: var(--primary);">{{ user.city[0] }}</div>
+                <div>
+                    <h4 style="margin: 0;">{{ user.city }} Student Hub</h4>
+                    <p style="margin: 0; font-size: 0.75rem; color: #64748b;">34 Students online now</p>
+                </div>
+            </div>
+            <p style="margin-top: 20px; color: #94a3b8;">A group study session for Mathematics just started. Tap "Social" to join the live room.</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function runAnalysis() {
+        const query = document.getElementById('searchQuery').value;
+        const qCount = document.getElementById('quizNum').value || 3;
+        if (!query) return alert("Please enter what you are studying!");
+
+        document.getElementById('results-area').style.display = 'block';
+        document.getElementById('quiz-topic-name').innerText = query;
+        document.getElementById('quiz-result').style.display = 'none';
+
+        // 1. Generate YT Links
+        const yt = document.getElementById('yt-links');
+        yt.innerHTML = `
+            <a href="https://www.youtube.com/results?search_query=${query}+grade+{{user.grade}}" target="_blank" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem; padding: 12px; background: rgba(255,255,255,0.03); border-radius: 10px; border: 1px solid rgba(255,255,255,0.05);">
+                <i class="fas fa-play" style="color:#ef4444; margin-right:8px;"></i> Watch: Comprehensive ${query} Guide
+            </a>
+            <a href="https://www.youtube.com/results?search_query=${query}+animation" target="_blank" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem; padding: 12px; background: rgba(255,255,255,0.03); border-radius: 10px; border: 1px solid rgba(255,255,255,0.05);">
+                <i class="fas fa-play" style="color:#ef4444; margin-right:8px;"></i> 3D Animation: How it works
+            </a>
+        `;
+
+        // 2. Generate Website Links
+        const web = document.getElementById('web-links');
+        web.innerHTML = `
+            <a href="https://en.wikipedia.org/wiki/${query}" target="_blank" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem; padding: 12px; background: rgba(255,255,255,0.03); border-radius: 10px; border: 1px solid rgba(255,255,255,0.05);">
+                <i class="fas fa-book" style="color:#3b82f6; margin-right:8px;"></i> Wikipedia: ${query} Facts
+            </a>
+            <a href="https://www.khanacademy.org/search?page_search_query=${query}" target="_blank" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem; padding: 12px; background: rgba(255,255,255,0.03); border-radius: 10px; border: 1px solid rgba(255,255,255,0.05);">
+                <i class="fas fa-graduation-cap" style="color:#3b82f6; margin-right:8px;"></i> Khan Academy Course
+            </a>
+        `;
+
+        // 3. Generate Quiz
+        const qContainer = document.getElementById('quiz-container');
+        qContainer.innerHTML = '';
+        for(let i=1; i <= qCount; i++) {
+            qContainer.innerHTML += `
+                <div style="margin-bottom: 20px; padding: 18px; background: rgba(255,255,255,0.03); border-radius: 15px; border: 1px solid rgba(255,255,255,0.05);">
+                    <p style="margin: 0 0 12px 0; font-weight: 600;">Question ${i}: Is ${query} related to ${i % 2 == 0 ? 'Energy' : 'Matter'} in Grade {{ user.grade }}?</p>
+                    <div style="display: flex; gap: 20px;">
+                        <label style="cursor:pointer;"><input type="radio" name="q${i}" value="correct"> Yes</label>
+                        <label style="cursor:pointer;"><input type="radio" name="q${i}" value="wrong"> No</label>
+                    </div>
+                </div>
+            `;
+        }
+        window.scrollTo({ top: 350, behavior: 'smooth' });
+    }
+
+    function calculateResult() {
+        const qCount = document.querySelectorAll('#quiz-container > div').length;
+        let correct = 0;
+        for(let i=1; i <= qCount; i++) {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            if (selected && selected.value === 'correct') correct++;
+        }
+
+        const scoreDiv = document.getElementById('quiz-result');
+        scoreDiv.style.display = 'block';
+        document.getElementById('score-text').innerText = `Score: ${correct} / ${qCount}`;
+        
+        const percent = (correct / qCount) * 100;
+        const feedback = document.getElementById('feedback-text');
+        if(percent >= 80) feedback.innerText = "Excellent! You've mastered this topic.";
+        else if(percent >= 50) feedback.innerText = "Good effort, but check the links above again.";
+        else feedback.innerText = "You might need to spend more time on the study resources.";
+    }
+
+    // --- HOURLY NEWS UPDATER ---
+    let newsUpdateTimer = null;
+
+    function fetchHourlyNews() {
+        fetch('/api/hourly_news')
+            .then(r => r.json())
+            .then(data => {
+                const card = document.getElementById('news-card');
+                const current = data.current;
+                const next = data.preview_next_hour;
+                const nextMins = data.next_update_in_minutes;
+
+                // Update current news
+                document.getElementById('news-title').innerText = current.title;
+                document.getElementById('news-content').innerText = current.content;
+                document.getElementById('news-type').innerText = current.type.toUpperCase();
+                document.getElementById('news-type').style.borderLeftColor = current.color;
+                
+                // Update border color
+                card.style.borderLeftColor = current.color;
+
+                // Update next news preview
+                document.getElementById('next-title').innerText = next.title;
+
+                // Start countdown timer
+                startNewsTimer(nextMins);
+            })
+            .catch(e => console.log('News fetch error:', e));
+    }
+
+    function startNewsTimer(minutesLeft) {
+        let mins = minutesLeft;
+        const timerEl = document.getElementById('news-update-timer');
+        
+        // Clear existing timer
+        if (newsUpdateTimer) clearInterval(newsUpdateTimer);
+        
+        // Update display
+        const updateDisplay = () => {
+            if (mins <= 0) {
+                timerEl.innerText = 'Updating now...';
+                setTimeout(fetchHourlyNews, 2000);
+                return;
+            }
+            timerEl.innerText = `Next update in ${mins} min${mins !== 1 ? 's' : ''}`;
+            mins--;
+        };
+        
+        updateDisplay();
+        newsUpdateTimer = setInterval(updateDisplay, 60000); // Update every minute for display
+        
+        // Schedule fetch for next hour
+        setTimeout(fetchHourlyNews, (minutesLeft * 60 * 1000));
+    }
+
+    // Load news on page load
+    document.addEventListener('DOMContentLoaded', fetchHourlyNews);
+</script>
+{% endblock %}

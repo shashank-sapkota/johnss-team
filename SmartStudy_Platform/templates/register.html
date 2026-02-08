@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="min-height: 90vh; display: flex; align-items: center; justify-content: center; padding: 20px;">
+    <div class="glass-card" style="width: 100%; max-width: 520px; padding: 40px; border-top: 4px solid var(--primary);">
+        
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); color: var(--danger); padding: 12px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 20px; text-align: center;">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form action="/register" method="POST" style="display: flex; flex-direction: column; gap: 20px;">
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label style="display: block; font-size: 0.75rem; color: #64748b; font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">First Name</label>
+                    <input type="text" name="first_name" placeholder="John" required 
+                           style="width: 100%; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); padding: 14px; border-radius: 12px; color: white; outline: none;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.75rem; color: #64748b; font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">Last Name</label>
+                    <input type="text" name="last_name" placeholder="Doe" required 
+                           style="width: 100%; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); padding: 14px; border-radius: 12px; color: white; outline: none;">
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div>
+                    <label style="display: block; font-size: 0.75rem; color: #64748b; font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">Username</label>
+                    <input type="text" name="username" placeholder="Pick a unique name" required 
+                           style="width: 100%; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); padding: 14px; border-radius: 12px; color: white; outline: none;">
+                </div>
+                
+                <div>
+                    <label style="display: block; font-size: 0.75rem; color: #64748b; font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">Email Address</label>
+                    <input type="email" name="email" placeholder="student@example.com" required 
+                           style="width: 100%; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); padding: 14px; border-radius: 12px; color: white; outline: none;">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 80px 120px 1fr; gap: 15px;">
+                <div>
+                    <label style="display: block; font-size: 0.75rem; color: #64748b; font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">Age</label>
+                    <input type="number" name="age" placeholder="17" required
+                           style="width: 100%; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); padding: 14px; border-radius: 12px; color: white; outline: none;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.75rem; color: #64748b; font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">Sex</label>
+                    <select name="sex" style="width: 100%; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); padding: 14px; border-radius: 12px; color: white; outline: none;">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.75rem; color: #64748b; font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">City</label>
+                    <input type="text" name="city" placeholder="e.g. Kathmandu" required
+                           style="width: 100%; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); padding: 14px; border-radius: 12px; color: white; outline: none;">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label style="display: block; font-size: 0.75rem; color: #64748b; font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">Target Board</label>
+                    <select name="grade" style="width: 100%; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); padding: 14px; border-radius: 12px; color: white; outline: none;">
+                        <option value="NEB-11">NEB Grade 11</option>
+                        <option value="NEB-12" selected>NEB Grade 12</option>
+                        <option value="CBSE-10">CBSE Grade 10</option>
+                        <option value="CBSE-12">CBSE Grade 12</option>
+                        <option value="Bachelor">Bachelor/University</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.75rem; color: #64748b; font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">Weak Subject</label>
+                    <input type="text" name="weak_subject" placeholder="e.g., Physics" required
+                           style="width: 100%; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); padding: 14px; border-radius: 12px; color: white; outline: none;">
+                </div>
+            </div>
+
+            <div>
+                <label style="display: block; font-size: 0.75rem; color: #64748b; font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">Password</label>
+                <input type="password" name="password" placeholder="••••••••" required 
+                       style="width: 100%; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); padding: 14px; border-radius: 12px; color: white; outline: none;">
+            </div>
+
+            <button type="submit" class="btn-primary" style="margin-top: 10px; padding: 16px; font-size: 1rem; font-weight: 700; border-radius: 12px;">Create Account ➔</button>
+            
+            <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 10px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.05);">
+                <a href="{{ url_for('login') }}" style="text-align: center; color: var(--primary); text-decoration: none; font-size: 0.85rem; font-weight: bold;">
+                    Do you have an account already? Login
+                </a>
+                <a href="{{ url_for('index') }}" style="text-align: center; color: #64748b; text-decoration: none; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; gap: 5px;">
+                    <i class="fas fa-chevron-left"></i> Back to Start
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

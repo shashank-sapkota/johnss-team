@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 600px; margin: 40px auto;">
+    <div class="glass-card" style="border-top: 5px solid var(--primary); padding: 40px;">
+        <h2 style="margin-top: 0; letter-spacing: -1px;">Target Your Practice</h2>
+        <p style="color: #94a3b8; margin-bottom: 30px;">Choose the subjects and topics you want to include in this session.</p>
+
+        <form method="POST">
+            <h4 style="color: var(--primary); margin-bottom: 15px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Subjects</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 30px;">
+                {% for sub in subjects %}
+                <label style="background: rgba(255,255,255,0.03); padding: 15px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px; border: 1px solid rgba(255,255,255,0.05); transition: 0.3s;" class="topic-label">
+                    <input type="checkbox" name="subjects" value="{{ sub }}" checked style="accent-color: var(--primary); transform: scale(1.2);">
+                    <span style="font-weight: 500;">{{ sub }}</span>
+                </label>
+                {% endfor %}
+            </div>
+
+            {% if topics and topics[0] != None %}
+            <h4 style="color: var(--primary); margin-bottom: 15px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Specific Topics</h4>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 40px;">
+                {% for top in topics %}
+                <label style="font-size: 0.85rem; background: rgba(255,255,255,0.03); padding: 10px 20px; border-radius: 50px; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); transition: 0.3s;" class="topic-label">
+                    <input type="checkbox" name="topics" value="{{ top }}" style="accent-color: var(--accent);">
+                    {{ top }}
+                </label>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn-primary" style="width: 100%; padding: 18px; font-size: 1.1rem; border: none; font-weight: 700; cursor: pointer;">
+                Start Automatic Session ➔
+            </button>
+        </form>
+    </div>
+</div>
+
+<style>
+    .topic-label:hover {
+        background: rgba(99, 102, 241, 0.1) !important;
+        border-color: var(--primary) !important;
+    }
+    input[type="checkbox"]:checked + span {
+        color: var(--primary);
+    }
+</style>
+{% endblock %}

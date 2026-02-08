@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:1200px; margin: 0 auto; padding: 20px;">
+
+    <div style="margin-bottom: 30px;">
+        <h1 style="margin: 0; font-size: 2.5rem;">🎯 Daily Challenges</h1>
+        <p style="color: #94a3b8;">Complete daily challenges to earn bonus XP and build your streak!</p>
+    </div>
+
+    <!-- CHALLENGE CARDS -->
+    <div id="challenges-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 40px;">
+        <div style="text-align: center; padding: 40px; color: #94a3b8;">Loading challenges...</div>
+    </div>
+
+    <!-- REWARDS INFO -->
+    <div class="glass-card" style="padding: 30px; background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.2);">
+        <h2 style="margin: 0 0 20px 0;">💰 How It Works</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+            <div>
+                <div style="font-size: 2rem; margin-bottom: 10px;">📝</div>
+                <div style="font-weight: 700; margin-bottom: 5px;">Complete Challenges</div>
+                <div style="font-size: 0.9rem; color: #94a3b8;">Complete all 3 daily challenges to earn bonus XP and rewards</div>
+            </div>
+            <div>
+                <div style="font-size: 2rem; margin-bottom: 10px;">🔥</div>
+                <div style="font-weight: 700; margin-bottom: 5px;">Build Streaks</div>
+                <div style="font-size: 0.9rem; color: #94a3b8;">Complete challenges every day to build your study streak for exclusive badges</div>
+            </div>
+            <div>
+                <div style="font-size: 2rem; margin-bottom: 10px;">🏆</div>
+                <div style="font-weight: 700; margin-bottom: 5px;">Earn XP</div>
+                <div style="font-size: 0.9rem; color: #94a3b8;">Each challenge rewards XP that goes towards your level and rank progression</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Load challenges on page load
+    window.addEventListener('load', () => {
+        fetch('/api/daily_challenges')
+            .then(r => r.json())
+            .then(data => {
+                const container = document.getElementById('challenges-container');
+                if (data.challenges && data.challenges.length > 0) {
+                    container.innerHTML = data.challenges.map(ch => `
+                        <div class="glass-card" style="padding: 25px; position: relative; overflow: hidden;">
+                            ${ch.completed ? '<div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(16, 185, 129, 0.1); border: 2px solid rgba(16, 185, 129, 0.3); display: flex; align-items: center; justify-content: center;"><div style="font-size: 3rem;">✅</div></div>' : ''}
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                                <div>
+                                    <div style="font-size: 1.5rem; margin-bottom: 8px;">
+                                        ${ch.type === 'quiz' ? '🧠' : ch.type === 'study' ? '📚' : '🎮'}
+                                    </div>
+                                    <div style="font-weight: 700; font-size: 1.1rem;">${ch.name}</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="color: var(--accent); font-weight: 700; font-size: 1.3rem;">+${ch.xp}</div>
+                                    <div style="font-size: 0.75rem; color: #94a3b8;">XP</div>
+                                </div>
+                            </div>
+                            <button onclick="completeChallenge(${ch.id}, ${ch.xp})" 
+                                    ${ch.completed ? 'disabled' : ''} 
+                                    style="width: 100%; padding: 12px; background: ${ch.completed ? '#64748b' : 'var(--primary)'}; color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.3s; opacity: ${ch.completed ? '0.5' : '1'};">
+                                ${ch.completed ? '✨ Completed' : '🚀 Complete'}
+                            </button>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #94a3b8;">No challenges available</div>';
+                }
+            });
+    });
+
+    function completeChallenge(challengeId, xp) {
+        fetch(`/api/complete_challenge/${challengeId}`, { method: 'POST' })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`🎉 Challenge Complete! +${xp} XP earned! Total XP: ${data.total_xp}`);
+                    location.reload();
+                } else {
+                    alert('Error completing challenge: ' + (data.error || 'Unknown error'));
+                }
+            });
+    }
+</script>
+{% endblock %}

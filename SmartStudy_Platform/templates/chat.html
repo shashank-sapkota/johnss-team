@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:900px; margin: 40px auto; text-align: center;">
+    <h1>Chat Rooms</h1>
+    <p style="color:#94a3b8;">Join a room to chat with classmates.</p>
+
+    <div style="display:flex; gap:10px; justify-content:center; margin-bottom:20px;">
+        <input id="room" placeholder="Room name" style="padding:10px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155;">
+        <input id="name" placeholder="Your name" style="padding:10px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155;">
+        <button onclick="joinRoom()" style="padding:10px 14px; background:var(--primary); color:white; border:none; border-radius:8px;">Join</button>
+    </div>
+
+    <div id="chat-area" style="display:none;">
+        <h3 id="room-title"></h3>
+        <div id="messages" style="height:360px; overflow:auto; background:#071029; padding:10px; border-radius:8px; border:1px solid #334155; color:#cbd5e1;"></div>
+        <div style="display:flex; gap:10px; margin-top:10px;">
+            <input id="message" style="flex:1; padding:10px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155;">
+            <button onclick="sendMessage()" style="padding:10px 14px; background:var(--accent); color:white; border:none; border-radius:8px;">Send</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script>
+    const socket = io();
+    let room = null;
+    let username = null;
+
+    function joinRoom(){
+        room = document.getElementById('room').value.trim();
+        username = document.getElementById('name').value.trim() || 'Anon';
+        if(!room) return alert('Please enter a room name');
+        socket.emit('join', {room, username});
+        document.getElementById('chat-area').style.display = 'block';
+        document.getElementById('room-title').innerText = `Room: ${room}`;
+    }
+
+    socket.on('status', data => {
+        const el = document.createElement('div'); el.style.opacity = 0.9; el.style.fontSize='0.9rem'; el.innerText = data.msg; document.getElementById('messages').appendChild(el);
+    });
+
+    socket.on('chat_message', data => {
+        const el = document.createElement('div'); el.style.padding='6px 0'; el.innerHTML = `<b>${data.username}</b>: ${data.msg}`; document.getElementById('messages').appendChild(el); document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+    });
+
+    function sendMessage(){
+        const msg = document.getElementById('message').value.trim();
+        if(!msg || !room) return;
+        socket.emit('chat_message', {room, msg, username});
+        document.getElementById('message').value = '';
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:900px; margin: 40px auto; text-align: center;">
+    <h1>Puzzle Solver</h1>
+    <p style="color:#94a3b8;">A light single-player puzzle to build focus.</p>
+    <div id="puzzle-board" style="width:320px; height:320px; margin: 30px auto; display: grid; grid-template-columns: repeat(4,1fr); gap:4px;"></div>
+    <button onclick="shuffleBoard()" style="padding:10px 18px; background:var(--primary); color:white; border:none; border-radius:8px;">Shuffle</button>
+</div>
+
+<script>
+    const board = document.getElementById('puzzle-board');
+    let tiles = [];
+    function init() {
+        tiles = [];
+        for(let i=1;i<=16;i++) tiles.push(i===16? null : i);
+        render();
+    }
+    function render(){
+        board.innerHTML = '';
+        tiles.forEach((t,i)=>{
+            const el = document.createElement('div');
+            el.style = 'background:#0f172a; color:white; display:flex; align-items:center; justify-content:center; font-weight:700; border-radius:8px; height:72px;'
+            if(t===null){ el.innerText=''; el.style.border='1px dashed #334155'; }
+            else el.innerText = t;
+            el.onclick = ()=> move(i);
+            board.appendChild(el);
+        });
+    }
+    function move(idx){
+        const empty = tiles.indexOf(null);
+        const r1 = Math.floor(empty/4), c1 = empty%4;
+        const r2 = Math.floor(idx/4), c2 = idx%4;
+        if(Math.abs(r1-r2)+Math.abs(c1-c2)===1){
+            tiles[empty] = tiles[idx];
+            tiles[idx] = null;
+            render();
+        }
+    }
+    function shuffleBoard(){
+        for(let i=0;i<200;i++){
+            const empty = tiles.indexOf(null);
+            const moves = [];
+            const r = Math.floor(empty/4), c = empty%4;
+            [[1,0],[-1,0],[0,1],[0,-1]].forEach(d=>{
+                const nr=r+d[0], nc=c+d[1];
+                if(nr>=0 && nr<4 && nc>=0 && nc<4) moves.push(nr*4+nc);
+            });
+            const pick = moves[Math.floor(Math.random()*moves.length)];
+            tiles[empty] = tiles[pick]; tiles[pick] = null;
+        }
+        render();
+    }
+    init();
+</script>
+{% endblock %}

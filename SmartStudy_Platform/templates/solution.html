@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* We define the color logic here so the HTML stays clean */
+    :root {
+        --status-color: {% if is_correct %}#10b981{% else %}#ef4444{% endif %};
+    }
+    .result-card {
+        border-left: 10px solid var(--status-color) !important;
+        margin-bottom: 25px;
+    }
+    .xp-badge {
+        background: var(--status-color);
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-weight: 800;
+        font-size: 0.9rem;
+    }
+</style>
+
+<div style="max-width: 800px; margin: 0 auto; padding-top: 20px;">
+    
+    <div class="glass-card result-card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 style="margin: 0; display: flex; align-items: center; gap: 15px;">
+                {% if is_correct %}
+                    <span>✅</span> Correct!
+                {% else %}
+                    <span>❌</span> Not quite...
+                {% endif %}
+            </h1>
+            <div class="xp-badge">
+                {% if is_correct %}+10 XP{% else %}0 XP{% endif %}
+            </div>
+        </div>
+        
+        <p style="color: #94a3b8; margin-top: 15px; font-size: 1.1rem;">
+            You chose: <span style="color: white; font-weight: 600;">{{ user_ans }}</span> | 
+            Correct Answer: <span style="color: #10b981; font-weight: 600;">{{ q.correct_option }}</span>
+        </p>
+    </div>
+
+    <div class="glass-card" style="background: rgba(255,255,255,0.03);">
+        <h3 style="color: var(--primary); margin-top: 0;">💡 Knowledge Breakdown</h3>
+        
+        <div style="line-height: 1.8; color: #cbd5e1; font-size: 1.05rem; background: rgba(0,0,0,0.2); padding: 25px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05);">
+            {{ q.solution_text }}
+        </div>
+
+        <div style="margin-top: 35px; display: flex; gap: 15px;">
+            <a href="{{ url_for('quiz') }}" class="btn-primary" style="flex: 2; text-align: center; border: none;">Next Question ➔</a>
+            <a href="{{ url_for('home') }}" class="btn-primary" style="background: rgba(255,255,255,0.1); flex: 1; text-align: center; border: none;">Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

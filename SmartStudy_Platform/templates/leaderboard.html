@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .leaderboard-container { padding: 40px 20px; }
+    .leaderboard-tabs { display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .leaderboard-tab { 
+        background: none; border: none; color: #94a3b8; padding: 12px 20px; cursor: pointer;
+        font-weight: 600; transition: 0.3s; border-bottom: 3px solid transparent;
+    }
+    .leaderboard-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .leaderboard-content { display: none; }
+    .leaderboard-content.active { display: block; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { border-bottom: 2px solid rgba(255,255,255,0.1); color: #94a3b8; font-size: 0.85rem; text-transform: uppercase; font-weight: 700; }
+    th { padding: 12px; text-align: left; }
+    th:nth-child(3), th:nth-child(5) { text-align: center; }
+    th:nth-child(4) { text-align: right; }
+    tbody tr { border-bottom: 1px solid rgba(255,255,255,0.03); transition: 0.3s; }
+    tbody tr.highlight { background: rgba(99, 102, 241, 0.15); }
+    td { padding: 15px; }
+    .rank-medal { font-weight: 900; }
+    .rank-medal.rank-1 { color: #fbbf24; }
+    .rank-medal.rank-2 { color: #d1d5db; }
+    .rank-medal.rank-3 { color: #f97316; }
+    .rank-medal.rank-other { color: var(--primary); }
+    .user-info { display: flex; align-items: center; gap: 10px; }
+    .user-avatar { font-size: 1.5rem; }
+    .user-name { font-weight: 700; }
+    .user-fullname { font-size: 0.8rem; color: #64748b; }
+    .user-xp { text-align: right; color: var(--accent); font-weight: 700; }
+    .user-level { text-align: center; }
+    .level-badge { background: rgba(99, 102, 241, 0.2); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; }
+    .stats-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+    .stat-card { background: rgba(99, 102, 241, 0.1); padding: 20px; border-radius: 12px; border-left: 4px solid var(--primary); }
+    .stat-label { color: #94a3b8; font-size: 0.9rem; margin-bottom: 8px; }
+    .stat-value { font-size: 2rem; font-weight: 900; color: var(--primary); }
+    .glass-card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 25px; overflow-x: auto; }
+    @media (max-width: 768px) {
+        table { font-size: 0.9rem; }
+        td, th { padding: 10px; }
+        .user-info { gap: 8px; }
+        .user-avatar { font-size: 1.2rem; }
+    }
+</style>
+
+<div class="leaderboard-container">
+    <h1 style="margin-bottom: 10px;">🏆 Leaderboard</h1>
+    <p style="color: #94a3b8; margin-bottom: 30px;">Compete with others and climb to the top!</p>
+
+    <!-- STATS CARDS -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-label">Your Rank</div>
+            <div class="stat-value">#{{ user_rank }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total XP</div>
+            <div class="stat-value">{{ user.xp }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Your Level</div>
+            <div class="stat-value">{{ (user.xp / 1000) | int + 1 }}</div>
+        </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="leaderboard-tabs">
+        <button class="leaderboard-tab active" onclick="showTab('global')"><i class="fas fa-globe"></i> Global Leaderboard</button>
+        <button class="leaderboard-tab" onclick="showTab('friends')"><i class="fas fa-users"></i> Friends</button>
+    </div>
+
+    <!-- GLOBAL LEADERBOARD -->
+    <div id="global" class="leaderboard-content active">
+        <div class="glass-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>User</th>
+                        <th>Avatar</th>
+                        <th>XP</th>
+                        <th>Level</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for leader in global_leaders %}
+                    <tr class="{% if leader.id == user.id %}highlight{% endif %}">
+                        <td>
+                            <span class="rank-medal rank-{% if loop.index == 1 %}1{% elif loop.index == 2 %}2{% elif loop.index == 3 %}3{% else %}other{% endif %}">
+                                {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}#{{ loop.index }}{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="user-info">
+                                <span class="user-avatar">{{ leader.avatar }}</span>
+                                <div>
+                                    <div class="user-name">{{ leader.username }}</div>
+                                    <div class="user-fullname">{{ leader.first_name }} {{ leader.last_name }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ leader.avatar }}</td>
+                        <td class="user-xp">{{ leader.xp }}</td>
+                        <td class="user-level">
+                            <span class="level-badge">Level {{ (leader.xp / 1000) | int + 1 }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- FRIENDS LEADERBOARD -->
+    <div id="friends" class="leaderboard-content">
+        <div class="glass-card">
+            {% if friends_leaders %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Position</th>
+                        <th>Friend</th>
+                        <th>XP</th>
+                        <th>Level</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for friend in friends_leaders %}
+                    <tr class="{% if friend.id == user.id %}highlight{% endif %}">
+                        <td>
+                            <span class="rank-medal rank-other">#{{ loop.index }}</span>
+                        </td>
+                        <td>
+                            <div class="user-info">
+                                <span class="user-avatar">{{ friend.avatar }}</span>
+                                <div>
+                                    <div class="user-name">{{ friend.username }}</div>
+                                    <div class="user-fullname">{{ friend.first_name }} {{ friend.last_name }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="user-xp">{{ friend.xp }}</td>
+                        <td class="user-level">
+                            <span class="level-badge">Level {{ (friend.xp / 1000) | int + 1 }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="text-align: center; padding: 40px; color: #94a3b8;">
+                <div style="font-size: 3rem; margin-bottom: 10px;">👥</div>
+                <div>Add friends to see their rankings here!</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function showTab(tabName) {
+        document.querySelectorAll('.leaderboard-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.leaderboard-tab').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    // Auto-refresh leaderboard every 30 seconds
+    setInterval(() => {
+        fetch('/api/leaderboard_data')
+            .then(r => r.json())
+            .then(data => {
+                // Update can be implemented here
+            });
+    }, 30000);
+</script>
+{% endblock %}

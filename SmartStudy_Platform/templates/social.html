@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 1250px; margin: 30px auto; display: grid; grid-template-columns: 1fr 350px; gap: 30px; padding: 0 20px; height: 85vh;">
+    
+    <div style="display: flex; flex-direction: column; gap: 25px; overflow-y: auto; padding-right: 10px;">
+        
+        <div class="glass-card" style="padding: 25px; border-left: 5px solid var(--primary);">
+            <h2 style="margin: 0 0 10px 0;">Find Study Partners 🤝</h2>
+            <form action="/social/search" method="GET" style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <input type="text" name="friend_query" placeholder="Enter STU-ID (e.g. STU-1234)..." 
+                       style="flex: 1; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); padding: 12px; border-radius: 10px; color: white;">
+                <button class="btn-primary" style="padding: 0 25px; border-radius: 10px;">Search</button>
+            </form>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                {% for person in suggested %}
+                <div class="user-card">
+                    <div class="avatar-box" style="background: var(--primary);">{{ person.username[0]|upper }}</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 700; font-size: 0.9rem;">{{ person.username }}</div>
+                        <div style="font-size: 0.7rem; color: #94a3b8;">{{ person.weak_subject }} Specialist</div>
+                    </div>
+                    <form action="/social/add/{{ person.id }}" method="POST">
+                        <button class="add-btn"><i class="fas fa-user-plus"></i></button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div id="chat-interface" class="glass-card" style="display: none; flex-direction: column; height: 500px; padding: 0; overflow: hidden; border: 1px solid var(--primary);">
+            <div style="padding: 15px 20px; background: rgba(59, 130, 246, 0.1); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div id="active-chat-avatar" class="avatar-box-sm"></div>
+                    <strong id="active-chat-name">Chat</strong>
+                </div>
+                <button onclick="closeChat()" style="background: none; border: none; color: #64748b; cursor: pointer;"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <div id="chat-messages" style="flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
+                <div class="msg-received">Hey! Ready for the {{ user.weak_subject }} session?</div>
+            </div>
+
+            <div style="padding: 15px; background: rgba(0,0,0,0.2); display: flex; gap: 10px;">
+                <input type="text" id="chat-input" placeholder="Type a message..." style="flex: 1; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; color: white;">
+                <button onclick="sendMessage()" style="background: var(--primary); border: none; color: white; padding: 0 15px; border-radius: 8px; cursor: pointer;"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <aside style="display: flex; flex-direction: column; gap: 20px;">
+        <div class="glass-card" style="padding: 20px; border-top: 4px solid var(--accent);">
+            <h4 style="margin: 0 0 15px 0; font-size: 0.85rem;"><i class="fas fa-bell"></i> Pending Requests</h4>
+            {% for req in requests %}
+            <div class="request-item">
+                <span style="font-size: 0.85rem; font-weight: 600;">{{ req.sender_name }}</span>
+                <div style="display: flex; gap: 8px;">
+                    <a href="/social/accept/{{ req.id }}" style="color: #10b981;"><i class="fas fa-check-circle"></i></a>
+                    <a href="/social/reject/{{ req.id }}" style="color: #ef4444;"><i class="fas fa-times-circle"></i></a>
+                </div>
+            </div>
+            {% else %}
+            <p style="text-align: center; color: #64748b; font-size: 0.75rem;">No requests</p>
+            {% endfor %}
+        </div>
+
+        <div class="glass-card" style="padding: 20px; flex: 1;">
+            <h4 style="margin: 0 0 15px 0; font-size: 0.85rem;"><i class="fas fa-users"></i> My Friends</h4>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                {% for friend in friends %}
+                <div class="friend-row" onclick="openChat('{{ friend.username }}', '{{ friend.username[0]|upper }}')">
+                    <div style="position: relative;">
+                        <div class="avatar-box-sm" style="background: #334155;">{{ friend.username[0]|upper }}</div>
+                        <div class="status-dot {{ 'online' if friend.is_online else 'offline' }}"></div>
+                    </div>
+                    <div style="flex: 1; font-size: 0.85rem; font-weight: 600;">{{ friend.username }}</div>
+                    <i class="fas fa-comment" style="color: var(--primary); font-size: 0.9rem;"></i>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </aside>
+</div>
+
+<style>
+    /* Avatars */
+    .avatar-box { width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; color: white; }
+    .avatar-box-sm { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; font-size: 0.8rem; }
+    
+    /* Rows & Items */
+    .friend-row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 10px; cursor: pointer; transition: 0.2s; }
+    .friend-row:hover { background: rgba(255,255,255,0.05); }
+    .request-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 10px; margin-bottom: 8px; }
+    
+    /* Status Dots */
+    .status-dot { position: absolute; bottom: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #0f172a; }
+    .status-dot.online { background: #10b981; }
+    .status-dot.offline { background: #64748b; }
+
+    /* Chat Messages */
+    .msg-received { align-self: flex-start; background: #1e293b; padding: 8px 12px; border-radius: 0 12px 12px 12px; font-size: 0.85rem; max-width: 80%; }
+    .msg-sent { align-self: flex-end; background: var(--primary); padding: 8px 12px; border-radius: 12px 12px 0 12px; font-size: 0.85rem; max-width: 80%; color: white; }
+</style>
+
+<script>
+    function openChat(name, initial) {
+        document.getElementById('chat-interface').style.display = 'flex';
+        document.getElementById('active-chat-name').innerText = name;
+        document.getElementById('active-chat-avatar').innerText = initial;
+        document.getElementById('active-chat-avatar').style.background = 'var(--primary)';
+        // Scroll to bottom
+        const msgDiv = document.getElementById('chat-messages');
+        msgDiv.scrollTop = msgDiv.scrollHeight;
+    }
+
+    function closeChat() {
+        document.getElementById('chat-interface').style.display = 'none';
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('chat-input');
+        if (!input.value.trim()) return;
+
+        const msgDiv = document.getElementById('chat-messages');
+        const newMsg = document.createElement('div');
+        newMsg.className = 'msg-sent';
+        newMsg.innerText = input.value;
+        msgDiv.appendChild(newMsg);
+        
+        input.value = '';
+        msgDiv.scrollTop = msgDiv.scrollHeight;
+    }
+</script>
+{% endblock %}
